@@ -9,171 +9,139 @@ namespace ToDoManager
 {
     internal class Program
     {
+        //static ToDoService service =  new ToDoService();
         static void Main(string[] args)
         {
+           // ToDoService service = new ToDoService();
+           TodoStorage storage = new TodoStorage();
+           ToDoService service = new ToDoService(storage);
             while (true)
             {
-                Console.ForegroundColor = ConsoleColor.Magenta;
-                Console.WriteLine("=== Изберете опция: ===");
-                Console.ForegroundColor = ConsoleColor.White;
-
-
-                Console.WriteLine("1. Добави нова задача");
-                Console.WriteLine("2. Виж всички въведени задачи");
+                Console.Clear();
+                Console.WriteLine();
+                Console.WriteLine("======= TODO MANAGER ========");
+                Console.WriteLine("1. Добави задача");
+                Console.WriteLine("2. Покажи задачи");
                 Console.WriteLine("3. Маркирай задача като изпълнена");
                 Console.WriteLine("4. Изтрий задача");
-                Console.WriteLine("5. Прекрати работата на програмата");
+                Console.WriteLine("x. Изход");
 
-                Console.Write("Вашият избор е: ");
-                Console.ForegroundColor = ConsoleColor.Green;
-                int choice = int.Parse(Console.ReadLine());
                 Console.WriteLine();
-                Console.ForegroundColor = ConsoleColor.White;
-
-                if (choice < 1 || choice > 5)
-                {
-                    Console.ForegroundColor= ConsoleColor.Red;
-                    Console.WriteLine("Невалидна опция!");
-                    Console.WriteLine();
-                    Console.ForegroundColor = ConsoleColor.White ;
-                }
-                else
+                Console.Write("Избор: ");
+                string choice = Console.ReadLine();
+                try
                 {
                     switch (choice)
                     {
-                        case 1: AddTask(); break;
-                        case 2: ShowTasks(); break;
-                        case 3: CompleteTask(); break;
-                        case 4: DeleteTask(); break;
-                        case 5: Console.WriteLine("Край на програмата!"); return;
+                        case "1": { AddTodo(service); break; }
+                        case "2": { ListAllTodos(service); break; }
+                        case "3": { CompleteTodo(service); break; }
+                        case "4": { DeleteTodo(service); break; }
+                        case "x": { Console.WriteLine("Край на програмата"); Console.ReadLine(); return; }
+                        default: { Console.WriteLine("Невалиден избор."); break; }
                     }
                 }
-               
+                catch (ArgumentOutOfRangeException ex)
+                {
+                    Console.WriteLine(ex.Message);
+                }
+                catch (InvalidOperationException ex)
+                {
+                    Console.WriteLine(ex.Message);
+
+                }
+                catch (ArgumentException ex)
+                {
+                    Console.WriteLine(ex.Message);
+                }
+                Console.ReadLine();
             }
         }
-        
 
-        static void AddTask()
+        private static void DeleteTodo(ToDoService service)
         {
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("===== ДОБАВЯНЕ НА ЗАДАЧА =====");
-            Console.ForegroundColor = ConsoleColor.White;
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("=====  Изтрий задача =======\n");
+            ListAllTodos(service);
 
-            Console.Write("Заглавие: ");
+            Console.Write("Избери Id: ");
+            int id;
+            while (!int.TryParse(Console.ReadLine(), out id))
+            {
+                Console.WriteLine("Невалидно id.");
+                Console.Write("Избери Id: ");
+            }
+
+            service.Delete(id);
+            Console.WriteLine("Задачата е изтрита.");
+        }
+
+        private static void CompleteTodo(ToDoService service)
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("=====  Маркирай задача като завършена =======\n");
+            ListAllTodos(service);
+
+            Console.Write("Избери Id: ");
+            int id;
+            while (!int.TryParse(Console.ReadLine(), out id))
+            {
+                Console.WriteLine("Невалидно id.");
+                Console.Write("Избери Id: ");
+            }
+
+            service.Completed(id);
+            Console.WriteLine("Задачата е завършена.");
+
+
+        }
+
+        private static void ListAllTodos(ToDoService service)
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("===== Всички задачи  =======");
+
+            var todos = service.GetAll();
+            if (todos.Count == 0)
+            {
+                Console.WriteLine("Няма въведени задачи");
+            }
+            else
+            {
+                foreach (TodoItem todoItem in todos)
+                {
+                    Console.WriteLine($"{todoItem}");
+                }
+            }
+        }
+
+
+        private static void AddTodo(ToDoService service)
+        {
+            Console.Clear();
+            Console.WriteLine();
+            Console.WriteLine("=====  Добавяне на задача =======");
+
+            Console.Write("Заглавие:");
             string title = Console.ReadLine();
-            Console.Write("Описание: ");
+
+            Console.Write("Описание:");
             string description = Console.ReadLine();
 
-           
-            DateTime deadline;
-
-            //Specific
-            while (true)
+            Console.Write("Краен срок:");
+            DateTime dueDate;
+            while (!DateTime.TryParse(Console.ReadLine(), out dueDate))
             {
-                Console.Write("Краен срок (DD.ММ.YYYY): ");
-
-                if (DateTime.TryParse(Console.ReadLine(), out deadline))
-                    break;
-
-                Console.WriteLine("Невалидна дата. Опитайте отново.");
+                Console.WriteLine("Невалидна дата.Въведи отово!");
+                Console.Write("Краен срок: ");
             }
-            try
-            {
-                //
 
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("\nЗадачата беше добавена успешно!");
-                Console.ForegroundColor = ConsoleColor.White;
-                Console.WriteLine();
-            }
-            catch (ArgumentNullException)
-            {
-                Console.WriteLine("Грешка! Трябва да има заглавие!");
-            }
-        }
-
-        static void ShowTasks()
-        {
-            Console.ForegroundColor = ConsoleColor.Yellow;
-            Console.WriteLine("===== ВСИЧКИ ЗАДАЧИ =====");
-            Console.ForegroundColor = ConsoleColor.White;
-
-            if (tasks.Count == 0)
-            {
-                Console.WriteLine("Няма въведени задачи.");
-                return;
-            }
-            else
-            {
-                for (int i = 0; i < tasks.Count; i++) //обхождаме всички в  списъка
-                {
-
-                    Console.WriteLine($"Задача номер: {tasks[i].Id}");
-                    Console.WriteLine($"Заглавие: {tasks[i].Title}");
-                    Console.WriteLine($"Описание: {tasks[i].Description}");
-                    Console.WriteLine($"Краен срок: {tasks[i].DeadLine: dd.MM.YYYY}");
-                    Console.WriteLine($"Изпълнена ли е: {(tasks[i].IsCompleted ? "Изпълнена" : "Неизпълнена")}");
-                    Console.WriteLine();
-                }
-            }
-        }
-
-        static void CompleteTask()
-        {
-            ShowTasks();
-
-            Console.Write("\nВъведете номер на задачата, която да бъде маркикана като изпълнена: ");
-            int id = int.Parse(Console.ReadLine());
-
-            //var task = tasks.FirstOrDefault(t => t.Id == id);//Променено, синтаксис
-
-            //if (task != null)
-            //{
-            //    task.IsCompleted = true;//не целия списък а конкретният таск
-                Console.ForegroundColor = ConsoleColor.Green;
-                Console.WriteLine("Задачата е маркирана като изпълнена!");
-                Console.WriteLine();
-                Console.ForegroundColor = ConsoleColor.White;
-            //}
-            //else
-            //{
-            //    Console.ForegroundColor = ConsoleColor.Red;
-            //    Console.WriteLine("Невалиден номер!");
-            //    Console.WriteLine();
-            //    Console.ForegroundColor = ConsoleColor.White;
-            //}
+            service.Add(title, description, dueDate);
+            Console.WriteLine("Задачата е добавена.");
 
         }
-
-        static void DeleteTask()
-        {
-            if (tasks.Count == 0) Console.WriteLine("Няма налични задачи!");
-            else
-            {
-                Console.WriteLine("Въведете номера на задачата, която искате да изтриете: ");
-                int id = int.Parse (Console.ReadLine());
-                Task deleteTask = null;
-
-                foreach (Task task in tasks)
-                {
-                    if (task.Id == id)
-                    {
-                        deleteTask = task;
-                        break;
-                    }
-                }
-
-                if(deleteTask != null)
-                {
-                    tasks.Remove(deleteTask);
-                    Console.WriteLine("Задачата е изтрита!");
-                }
-                else
-                {
-                    Console.WriteLine("Няма задача с такова ID");
-                }
-            }              
-        }
-
     }
 }

@@ -8,17 +8,20 @@ namespace ToDoManager
 {
     internal class ToDoService
     {
-        private readonly List<Task> tasks = new List<Task>();
-        private static int nextId = 1;
-
-        public List<Task> GetAll()
+        private readonly TodoStorage storage;
+        public ToDoService(TodoStorage storage)
         {
-            return tasks;
+            this.storage = storage;
         }
 
-        public Task FindById(int Id)
+        public IReadOnlyList<TodoItem> GetAll()
         {
-            foreach (Task task in tasks)
+            return storage.Todos;
+        }
+
+        public TodoItem FindById(int Id)
+        {
+            foreach (TodoItem task in storage.Todos)
             {
                 if(task.Id == Id) return task;
             }
@@ -27,21 +30,33 @@ namespace ToDoManager
 
         public void Add(string title, string description, DateTime deadline)
         {
-            Task newTask = new Task(nextId, title, description, deadline);
-            tasks.Add(newTask);
-            nextId++;
+            TodoItem newTask = new TodoItem(storage.NextId, title, description, deadline);
+            storage.Todos.Add(newTask);
+            storage.NextId++;
         }
 
         public void Completed(int id)
         {
-            Task task = FindById(id);
+            TodoItem task = FindById(id);
 
             if(task == null)
             {
                 throw new ArgumentException("Няма задача с такова Id.");
             }
 
-            //task.CompleteTask();
+            task.Completed();
+        }
+
+        public void Delete (int id)
+        {
+            TodoItem todo = FindById(id);
+
+            if (todo == null)
+            {
+                throw new ArgumentException("Няма задача с такова ID.");
+            }
+
+            storage.Todos.Remove(todo);
         }
     }
 }
