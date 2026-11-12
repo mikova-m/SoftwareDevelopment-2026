@@ -5,7 +5,7 @@ using System.Text;
 using System.Threading.Tasks;
 
 namespace ToDoManager
-{
+{//domein
     internal class TodoItem
     {
         private bool isCompleted;

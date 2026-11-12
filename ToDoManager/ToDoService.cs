@@ -7,11 +7,13 @@ using System.Threading.Tasks;
 namespace ToDoManager
 {
     internal class ToDoService
-    {
+    {//Service
         private readonly TodoStorage storage;
-        public ToDoService(TodoStorage storage)
+        private readonly FileStorage fileStorage;
+        public ToDoService(FileStorage file)
         {
-            this.storage = storage;
+            fileStorage = file;
+            this.storage = fileStorage.Load();
         }
 
         public IReadOnlyList<TodoItem> GetAll()
@@ -33,6 +35,8 @@ namespace ToDoManager
             TodoItem newTask = new TodoItem(storage.NextId, title, description, deadline);
             storage.Todos.Add(newTask);
             storage.NextId++;
+
+            fileStorage.Save(storage);
         }
 
         public void Completed(int id)
@@ -45,6 +49,7 @@ namespace ToDoManager
             }
 
             task.Completed();
+            fileStorage.Save(storage);
         }
 
         public void Delete (int id)
@@ -57,6 +62,8 @@ namespace ToDoManager
             }
 
             storage.Todos.Remove(todo);
+
+            fileStorage.Save(storage);
         }
     }
 }

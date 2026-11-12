@@ -13,8 +13,10 @@ namespace ToDoManager
         static void Main(string[] args)
         {
            // ToDoService service = new ToDoService();
-           TodoStorage storage = new TodoStorage();
-           ToDoService service = new ToDoService(storage);
+           FileStorage fileStorage = new FileStorage("todos.json");
+           ToDoService service = new ToDoService(fileStorage);
+
+
             while (true)
             {
                 Console.Clear();
