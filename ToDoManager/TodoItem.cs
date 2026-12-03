@@ -2,16 +2,29 @@
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
+using System.Text.Json.Serialization;
 using System.Threading.Tasks;
 
 namespace ToDoManager
 {//domein
-    internal class TodoItem
+    public class TodoItem
     {
         private bool isCompleted;
+        private string title;
 
         public int Id { get; set; }
-        public string Title { get; set; }
+        public string Title
+        {
+            get { return title; }
+            set
+            {
+
+                if (string.IsNullOrWhiteSpace(value) || value.Trim().Length < 3)
+                {
+                    throw new ArgumentException("Заглавието е задължително!");
+                }//свързано с try catch}
+            }
+        }
         public string Description { get; set; }
         public DateTime DueDate { get; set; }
         public bool IsCompleted
@@ -26,17 +39,27 @@ namespace ToDoManager
             }
         }
 
-        public TodoItem(int id, string title, string description, DateTime deadLine)
+        [JsonConstructor]
+        public TodoItem(int id, string title, string description, DateTime deadLine, DateTime dueDate, bool isCompleted)
+        {
+            if (id <= 0)
+                throw new ArgumentException(nameof(id), "Id трябва да е положително число.");
+            Id = id;
+            Title = title;
+            Description = description;
+            DueDate = dueDate;
+            IsCompleted = isCompleted;
+        }
+
+        public TodoItem(int id, string title, string description, DateTime deadLine, DateTime dueDate)
         {
             if (id <= 0)
             {
                 throw new ArgumentOutOfRangeException("Id трябва да е положително!");
             }
-           
-            if (string.IsNullOrEmpty(title))
-            {
-                throw new ArgumentException("Заглавието е задължително!");
-            }//свързано с try catch
+            if (dueDate.Date < DateTime.Today)
+                throw new ArgumentException("Крайната дата не трябва да е в миналото.");
+
             Id = id;
             Title = title;
             Description = description;// ako napravim if za opisanie se svurzva sus sushtiq try catch!

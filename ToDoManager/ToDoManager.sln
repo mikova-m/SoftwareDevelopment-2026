@@ -5,6 +5,8 @@ VisualStudioVersion = 17.14.36429.23
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ToDoManager", "ToDoManager.csproj", "{D0DABBEC-9FAA-48CB-B44E-4418FD900160}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ToDoManager.Tests", "..\ToDoManager.Tests\ToDoManager.Tests.csproj", "{AF694D5C-1D49-40AE-ABC5-6D25F1161D97}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -15,6 +17,10 @@ Global
 		{D0DABBEC-9FAA-48CB-B44E-4418FD900160}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D0DABBEC-9FAA-48CB-B44E-4418FD900160}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D0DABBEC-9FAA-48CB-B44E-4418FD900160}.Release|Any CPU.Build.0 = Release|Any CPU
+		{AF694D5C-1D49-40AE-ABC5-6D25F1161D97}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{AF694D5C-1D49-40AE-ABC5-6D25F1161D97}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{AF694D5C-1D49-40AE-ABC5-6D25F1161D97}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{AF694D5C-1D49-40AE-ABC5-6D25F1161D97}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
